@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resultado da Triagem</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="result-box">
+<h2>Relatório de Observação Infantil</h2>
+<p id="statusPagamento"></p>
+
+<canvas id="grafico" width="300" height="300"></canvas>
+<div id="texto"></div>
+
+<button class="btn secondary" onclick="window.print()">📄 Baixar relatório em PDF</button>
+
+<p class="legal">
+Este relatório é informativo e não substitui avaliação médica ou psicológica.
+</p>
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const autorizado = params.get("status") === "approved";
+const score = localStorage.getItem("resultadoQuiz");
+
+if(!autorizado || !score){
+document.body.innerHTML = "<div class='result-box'><h2>Acesso restrito</h2><p>O resultado é liberado apenas após pagamento confirmado.</p></div>";
+throw new Error("Acesso negado");
+}
+
+document.getElementById("statusPagamento").innerText = "✅ Pagamento aprovado";
+
+const total = parseInt(score);
+const max = 120;
+const perc = Math.round((total/max)*100);
+
+let cor = perc < 35 ? "#4CAF50" : perc < 65 ? "#FFC107" : "#F44336";
+let texto =
+perc < 35 ? "Indícios leves observados no momento." :
+perc < 65 ? "Indícios moderados. Atenção recomendada." :
+"Indícios elevados. Recomenda-se avaliação profissional.";
+
+document.getElementById("texto").innerText = texto;
+
+new Chart(document.getElementById("grafico"), {
+type:"doughnut",
+data:{ datasets:[{ data:[perc,100-perc], backgroundColor:[cor,"#eee"] }]},
+options:{ plugins:{legend:{display:false}}, cutout:"70%" }
+});
+</script>
+</body>
+</html>
